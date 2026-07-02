@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hongwei Zhang's research-oriented portfolio in interactive mathematics courseware, teacher-facing educational technology, and human-centred AI." />
+  <title>Mathematics Education Technology & Human-Centred AI | Hongwei Zhang</title>
+  <style>
+    :root {
+      --bg:#06101d;
+      --bg-2:#091728;
+      --surface:#0d1d31;
+      --surface-2:#112640;
+      --surface-3:#162d49;
+      --text:#eef7ff;
+      --muted:#9fb2c8;
+      --line:rgba(135,190,230,.18);
+      --cyan:#38ddff;
+      --teal:#42e2af;
+      --amber:#f4ba6b;
+      --blue:#6388ff;
+      --danger:#ff8c8c;
+      --max:1180px;
+      --shadow:0 24px 70px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 0%,rgba(56,221,255,.10),transparent 30%),
+        radial-gradient(circle at 82% 15%,rgba(99,136,255,.12),transparent 28%),
+        linear-gradient(180deg,#050d18 0%,var(--bg) 45%,#071321 100%);
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      line-height:1.65;
+    }
+    body:before{
+      content:"";
+      position:fixed;inset:0;pointer-events:none;opacity:.22;
+      background-image:
+        linear-gradient(rgba(110,190,235,.05) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(110,190,235,.05) 1px,transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom,black,transparent 82%);
+    }
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    .container{width:min(calc(100% - 36px),var(--max));margin:0 auto}
+    .skip{position:absolute;left:-9999px}
+    .skip:focus{left:18px;top:18px;z-index:1000;padding:10px 14px;background:#fff;color:#111;border-radius:10px}
+    header{
+      position:sticky;top:0;z-index:60;
+      background:rgba(5,13,24,.82);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}
+    .brand-mark{
+      width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+      color:#03101b;background:linear-gradient(135deg,var(--cyan),var(--teal));
+      box-shadow:0 0 32px rgba(56,221,255,.25);
+    }
+    .nav-links{display:flex;align-items:center;gap:22px;font-size:14px;color:var(--muted)}
+    .nav-links a:hover{color:var(--text)}
+    .proposal-btn{
+      color:#04121e!important;background:linear-gradient(135deg,var(--cyan),var(--teal));
+      padding:10px 16px;border-radius:999px;font-weight:800;
+    }
+    section{padding:82px 0;position:relative}
+    .hero{padding:84px 0 48px}
+    .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:9px;
+      padding:8px 12px;border:1px solid rgba(56,221,255,.28);
+      border-radius:999px;background:rgba(56,221,255,.07);
+      color:#bff5ff;font-size:13px;font-weight:800;letter-spacing:.02em;
+    }
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 16px var(--teal)}
+    h1{
+      margin:22px 0 18px;
+      font-size:clamp(43px,6vw,72px);
+      line-height:1.04;letter-spacing:-.055em;
+    }
+    .gradient{
+      background:linear-gradient(110deg,var(--cyan),#83f5ff 40%,var(--teal));
+      color:transparent;background-clip:text;-webkit-background-clip:text;
+    }
+    .lead{font-size:19px;color:var(--muted);max-width:720px}
+    .truth-note{
+      margin-top:22px;padding:15px 17px;border-radius:15px;
+      background:rgba(244,186,107,.08);border:1px solid rgba(244,186,107,.24);
+      color:#f7d9ad;font-size:14px;
+    }
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    .btn{
+      min-height:48px;padding:0 18px;border-radius:14px;
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+      color:var(--text);font-weight:800;cursor:pointer;transition:.2s ease;
+    }
+    .btn:hover{transform:translateY(-2px);border-color:rgba(56,221,255,.55);box-shadow:0 14px 32px rgba(0,0,0,.24)}
+    .btn.primary{color:#03111b;background:linear-gradient(135deg,var(--cyan),var(--teal));border:0}
+    .hero-visual{
+      position:relative;border:1px solid rgba(56,221,255,.22);
+      border-radius:25px;padding:10px;background:rgba(9,23,40,.78);
+      box-shadow:var(--shadow);
+    }
+    .hero-visual:after{
+      content:"";position:absolute;inset:auto 10% -20px 10%;height:35px;
+      background:var(--cyan);filter:blur(42px);opacity:.18;z-index:-1;
+    }
+    .hero-visual img{width:100%;display:block;border-radius:18px}
+    .status-float{
+      position:absolute;top:22px;left:22px;
+      padding:8px 11px;border-radius:999px;
+      background:rgba(4,16,29,.86);border:1px solid rgba(66,226,175,.45);
+      color:#bfffe8;font-size:12px;font-weight:850;backdrop-filter:blur(10px);
+    }
+    .status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+    .status-card{
+      padding:18px;border:1px solid var(--line);border-radius:18px;
+      background:linear-gradient(145deg,rgba(13,29,49,.92),rgba(9,23,40,.92));
+    }
+    .status-card strong{display:block;font-size:18px;margin:6px 0 3px}
+    .status-card p{margin:0;font-size:13px;color:var(--muted)}
+    .status-label{
+      display:inline-flex;padding:5px 8px;border-radius:999px;font-size:10px;
+      font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+    }
+    .implemented{background:rgba(66,226,175,.12);color:#8fffd5;border:1px solid rgba(66,226,175,.27)}
+    .prototype{background:rgba(244,186,107,.12);color:#ffd89f;border:1px solid rgba(244,186,107,.30)}
+    .proposed{background:rgba(99,136,255,.13);color:#bdcaff;border:1px solid rgba(99,136,255,.28)}
+    .context{background:rgba(56,221,255,.10);color:#a9f3ff;border:1px solid rgba(56,221,255,.24)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:30px}
+    .kicker{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--cyan);font-weight:900}
+    h2{font-size:clamp(32px,4.2vw,50px);line-height:1.12;letter-spacing:-.04em;margin:8px 0 0}
+    .section-note{max-width:520px;color:var(--muted);margin:0}
+    .card{
+      border:1px solid var(--line);border-radius:24px;
+      background:linear-gradient(145deg,rgba(13,29,49,.95),rgba(8,20,35,.96));
+      box-shadow:0 18px 55px rgba(0,0,0,.18);
+    }
+    .implemented-layout{display:grid;grid-template-columns:1.08fr .92fr;gap:20px}
+    .courseware-card{padding:18px}
+    .courseware-card img{width:100%;display:block;border-radius:17px;border:1px solid rgba(56,221,255,.16)}
+    .caption{padding:18px 8px 4px}
+    .caption h3{margin:0 0 8px;font-size:23px}
+    .caption p{margin:0;color:var(--muted)}
+    .bullet-grid{display:grid;gap:12px;padding:24px}
+    .bullet{
+      display:grid;grid-template-columns:42px 1fr;gap:13px;
+      padding:16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);
+    }
+    .bullet-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(56,221,255,.10);color:var(--cyan);font-weight:900}
+    .bullet strong{display:block}
+    .bullet span{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+    .mini-lab{margin-top:20px;padding:25px}
+    .mini-lab-head{display:flex;justify-content:space-between;gap:18px;align-items:start;margin-bottom:18px}
+    .mini-lab h3{margin:0;font-size:24px}
+    .mini-lab p{margin:6px 0 0;color:var(--muted)}
+    .temp-lab{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:center}
+    .thermo-zone{display:flex;justify-content:center;align-items:center;min-height:310px}
+    .thermometer{position:relative;width:64px;height:260px}
+    .tube{
+      position:absolute;left:18px;top:8px;width:28px;height:218px;border-radius:18px 18px 8px 8px;
+      border:2px solid rgba(120,200,255,.55);background:rgba(4,14,28,.75);overflow:hidden;
+    }
+    .mercury{position:absolute;left:4px;right:4px;bottom:4px;height:37%;border-radius:12px;background:linear-gradient(to top,#2569ff,var(--cyan));box-shadow:0 0 18px rgba(56,221,255,.52)}
+    .bulb{position:absolute;bottom:0;left:5px;width:54px;height:54px;border-radius:50%;background:linear-gradient(180deg,var(--cyan),#2268ff);box-shadow:0 0 22px rgba(56,221,255,.42)}
+    .zero-mark{position:absolute;left:52px;top:116px;width:60px;border-top:2px dashed var(--teal);color:var(--teal);font-size:12px;padding-top:4px}
+    .temp-display{font-size:52px;line-height:1;font-weight:850;color:var(--cyan);text-shadow:0 0 26px rgba(56,221,255,.28)}
+    .temp-meaning{font-size:18px;color:#cfe8f6;margin-top:10px}
+    .slider-wrap{margin-top:25px}
+    input[type="range"]{width:100%;accent-color:var(--cyan)}
+    .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+    .numberline{height:76px;position:relative;margin-top:22px}
+    .numberline-track{position:absolute;top:28px;left:0;right:0;height:8px;border-radius:999px;background:linear-gradient(90deg,#315eff,var(--cyan),var(--teal),var(--amber))}
+    .numberline-pointer{position:absolute;top:17px;width:30px;height:30px;border-radius:50%;background:#fff;border:7px solid var(--cyan);box-shadow:0 0 20px rgba(56,221,255,.55);transform:translateX(-50%)}
+    .numberline-zero{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:var(--teal);font-weight:800}
+
+    .live-demo-card{padding:24px;margin-top:20px}
+    .demo-toolbar{
+      display:flex;justify-content:space-between;align-items:flex-start;
+      gap:22px;margin-bottom:18px;flex-wrap:wrap
+    }
+    .demo-toolbar h3{margin:7px 0 7px;font-size:25px}
+    .demo-toolbar p{margin:0;color:var(--muted);max-width:790px}
+    .demo-frame-wrap{
+      width:100%;height:min(760px,72vw);min-height:620px;
+      overflow:hidden;border-radius:18px;
+      border:1px solid rgba(56,221,255,.24);
+      background:#06101e;box-shadow:0 16px 42px rgba(0,0,0,.28)
+    }
+    .demo-frame{width:100%;height:100%;border:0;display:block;background:#06101e}
+    .demo-evidence{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px
+    }
+    .demo-evidence-item{
+      padding:14px;border-radius:14px;background:rgba(255,255,255,.03);
+      border:1px solid var(--line)
+    }
+    .demo-evidence-item strong{display:block;margin-bottom:3px}
+    .demo-evidence-item span{font-size:13px;color:var(--muted)}
+    .prototype-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .prototype-card{padding:25px;position:relative;overflow:hidden}
+    .prototype-card:before{content:"";position:absolute;inset:-50px auto auto -50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(244,186,107,.13),transparent 68%)}
+    .proto-top{display:flex;justify-content:space-between;gap:12px;align-items:start;position:relative}
+    .prototype-card h3{margin:8px 0 10px;font-size:24px}
+    .prototype-card p{color:var(--muted)}
+    .disclaimer{
+      margin-top:16px;padding:12px 14px;border-radius:13px;
+      background:rgba(244,186,107,.08);border:1px solid rgba(244,186,107,.24);
+      color:#f6d7a7;font-size:13px;
+    }
+    .flow{display:grid;gap:9px;margin-top:18px}
+    .flow-row{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+    .flow-num{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(56,221,255,.11);color:var(--cyan);font-size:12px;font-weight:900}
+    .reasoning-demo{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(2,12,22,.5)}
+    .student-answer{font-family:Georgia,serif;font-size:24px;padding:14px;border-radius:12px;background:rgba(255,255,255,.05)}
+    .ai-box{margin-top:12px;padding:14px;border-left:3px solid var(--amber);background:rgba(244,186,107,.07);border-radius:0 12px 12px 0;font-size:14px}
+    .action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .action{
+      border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+      border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:750;
+    }
+    .action:hover{border-color:rgba(56,221,255,.48)}
+    .trace{margin-top:10px;color:#ffd89f;font-size:12px;min-height:20px}
+    .research-shell{padding:28px}
+    .rq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+    .rq{padding:18px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.028)}
+    .rq span{color:var(--cyan);font-size:12px;font-weight:900}
+    .rq strong{display:block;margin:6px 0 4px;font-size:17px}
+    .rq p{margin:0;color:var(--muted);font-size:13px}
+    .pathway{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+    .path-step{position:relative;padding:17px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}
+    .path-step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0d1d31;border:1px solid var(--line);z-index:2;color:var(--cyan)}
+    .path-step b{display:block;font-size:14px}
+    .path-step small{color:var(--muted)}
+    .fit-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px}
+    .fit-card{padding:27px}
+    .fit-list{display:grid;gap:10px;margin-top:18px}
+    .fit-item{padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+    .fit-item b{display:block}
+    .fit-item span{font-size:13px;color:var(--muted)}
+    .about-card{padding:27px}
+    .about-card h3{font-size:28px;margin:8px 0 8px}
+    .about-card p{color:var(--muted)}
+    .about-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+    .about-point{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .about-point strong{display:block}
+    .about-point span{font-size:13px;color:var(--muted)}
+    .cta{
+      display:flex;justify-content:space-between;align-items:center;gap:26px;
+      padding:38px;border-radius:27px;
+      background:linear-gradient(125deg,rgba(56,221,255,.17),rgba(99,136,255,.15),rgba(66,226,175,.14));
+      border:1px solid rgba(56,221,255,.25);
+    }
+    .cta h2{margin:0;font-size:36px}
+    .cta p{margin:9px 0 0;color:#c8dced;max-width:720px}
+    footer{padding:32px 0 48px;color:var(--muted);font-size:13px}
+    .footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)}
+    .modal.open{display:flex}
+    .modal img{max-width:min(1400px,96vw);max-height:90vh;border-radius:18px;border:1px solid rgba(56,221,255,.25);box-shadow:var(--shadow)}
+    .modal-close{position:fixed;top:22px;right:22px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
+    .clickable{cursor:zoom-in}
+    @media(max-width:980px){
+      .hero-grid,.implemented-layout,.fit-grid{grid-template-columns:1fr}
+      .status-grid{grid-template-columns:repeat(2,1fr)}
+      .prototype-grid,.rq-grid{grid-template-columns:1fr}
+      .pathway{grid-template-columns:1fr}
+      .path-step:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%)}
+    }
+    @media(max-width:720px){
+      .nav-links a:not(.proposal-btn){display:none}
+      section{padding:62px 0}
+      .hero{padding-top:56px}
+      .status-grid,.about-grid{grid-template-columns:1fr}
+      .section-head,.mini-lab-head,.cta{flex-direction:column;align-items:flex-start}
+      .temp-lab{grid-template-columns:1fr}
+      .demo-evidence{grid-template-columns:1fr}
+      .demo-frame-wrap{height:760px;min-height:760px}
+      .thermo-zone{min-height:270px}
+    }
+  
+  /* ===== Light theme override ===== */
+  :root{
+    --bg:#f6f8fc;
+    --bg-2:#eef3f9;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --surface-3:#edf3f8;
+    --text:#172033;
+    --muted:#617087;
+    --line:rgba(89,116,145,.18);
+    --cyan:#0e9fc7;
+    --teal:#159b78;
+    --amber:#b56b1d;
+    --blue:#4f67d8;
+    --danger:#c45858;
+    --shadow:0 24px 65px rgba(55,72,95,.12);
+  }
+
+  body{
+    color:var(--text);
+    background:
+      radial-gradient(circle at 15% 0%,rgba(14,159,199,.09),transparent 30%),
+      radial-gradient(circle at 85% 10%,rgba(79,103,216,.08),transparent 28%),
+      linear-gradient(180deg,#ffffff 0%,#f7f9fc 45%,#eef3f8 100%);
+  }
+
+  body:before{
+    opacity:.32;
+    background-image:
+      linear-gradient(rgba(77,112,147,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(77,112,147,.05) 1px,transparent 1px);
+  }
+
+  header{
+    background:rgba(255,255,255,.88);
+    border-bottom:1px solid rgba(86,111,138,.14);
+  }
+
+  .brand-mark{
+    color:#fff;
+    background:linear-gradient(135deg,#5d73dd,#25b6a0);
+    box-shadow:0 8px 24px rgba(79,103,216,.18);
+  }
+
+  .nav-links{color:#68768b}
+  .nav-links a:hover{color:#172033}
+
+  .proposal-btn{
+    color:#fff!important;
+    background:linear-gradient(135deg,#4f67d8,#159b78);
+  }
+
+  .eyebrow{
+    background:#eaf8fb;
+    border-color:#bee8f1;
+    color:#137a96;
+  }
+
+  .lead,
+  .section-note,
+  .caption p,
+  .mini-lab p,
+  .prototype-card p,
+  .about-card p{
+    color:#647287;
+  }
+
+  .truth-note{
+    background:#fff7ea;
+    border-color:#efd3aa;
+    color:#8a5b24;
+  }
+
+  .btn{
+    background:#ffffff;
+    color:#172033;
+    border-color:#d9e1ea;
+    box-shadow:0 6px 18px rgba(55,72,95,.06);
+  }
+
+  .btn:hover{
+    border-color:#8fcbd8;
+    box-shadow:0 12px 28px rgba(55,72,95,.10);
+  }
+
+  .btn.primary{
+    color:#fff;
+    background:linear-gradient(135deg,#4f67d8,#159b78);
+  }
+
+  .hero-visual{
+    background:#ffffff;
+    border-color:#d8e4ec;
+    box-shadow:var(--shadow);
+  }
+
+  .status-float{
+    color:#0b6f57;
+    background:rgba(255,255,255,.92);
+    border-color:#9edacb;
+  }
+
+  .status-card,
+  .card{
+    background:#ffffff;
+    border-color:#dce4ec;
+    box-shadow:0 18px 46px rgba(55,72,95,.08);
+  }
+
+  .status-label.implemented{
+    background:#eaf8f2;
+    color:#08765a;
+    border-color:#bce7d8;
+  }
+
+  .status-label.prototype{
+    background:#fff6e8;
+    color:#915b1c;
+    border-color:#efd0a4;
+  }
+
+  .status-label.proposed{
+    background:#eef1ff;
+    color:#4256b8;
+    border-color:#cbd3fb;
+  }
+
+  .status-label.context{
+    background:#eaf8fb;
+    color:#14758c;
+    border-color:#bfe6ee;
+  }
+
+  .bullet,
+  .demo-evidence-item,
+  .flow-row,
+  .reasoning-demo,
+  .rq,
+  .path-step,
+  .fit-item,
+  .about-point{
+    background:#f8fafc;
+    border-color:#dfe6ee;
+  }
+
+  .bullet-icon{
+    background:#e9f6fa;
+    color:#0e8db1;
+  }
+
+  .demo-frame-wrap{
+    background:#ffffff;
+    border-color:#d5e2eb;
+    box-shadow:0 16px 36px rgba(55,72,95,.10);
+  }
+
+  .disclaimer{
+    background:#fff7ea;
+    border-color:#efd3aa;
+    color:#87591f;
+  }
+
+  .student-answer{
+    background:#f1f4f8;
+    color:#1f2a3c;
+  }
+
+  .ai-box{
+    background:#fff7ea;
+    border-left-color:#d38a33;
+    color:#51432f;
+  }
+
+  .action{
+    background:#ffffff;
+    color:#1e2a3b;
+    border-color:#dce4ec;
+  }
+
+  .action:hover{border-color:#86c5d5}
+
+  .trace{color:#9b651f}
+
+  .fit-card{
+    background:linear-gradient(145deg,#f9fbfd,#eef4f8);
+  }
+
+  .cta{
+    background:linear-gradient(125deg,#eef4ff,#eefaf7,#f7f2ff);
+    border-color:#d6e2ee;
+  }
+
+  .cta p{color:#617087}
+
+  footer{color:#6a778a}
+
+  .modal{background:rgba(24,33,46,.78)}
+
+  .modal-close{
+    background:#ffffff;
+    color:#172033;
+    border-color:#dbe3eb;
+  }
+
+  .kicker{color:#4f67d8}
+  .gradient{
+    background:linear-gradient(110deg,#4f67d8,#0e9fc7 55%,#159b78);
+    color:transparent;
+    background-clip:text;
+    -webkit-background-clip:text;
+  }
+
+  .demo-toolbar p,
+  .demo-evidence-item span,
+  .bullet span,
+  .fit-item span,
+  .about-point span,
+  .rq p,
+  .path-step small{
+    color:#68768b;
+  }
+
+
+  .workflow-origin-note{
+    margin-top:15px;
+    padding:15px 17px;
+    border-radius:15px;
+    background:#eef8f5;
+    border:1px solid #bfe2d7;
+    color:#225f50;
+    font-size:14px;
+  }
+  .workflow-origin-note strong{
+    color:#0c765b;
+  }
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">∑</span>
+        <span>Hongwei Zhang · Research Portfolio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#implemented">Implemented</a>
+        <a href="#prototypes">Prototypes</a>
+        <a href="#research">Research Direction</a>
+        <a href="#about">About</a>
+        <a class="proposal-btn proposal-link" href="#" target="_blank">One-page proposal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow"><span class="pulse"></span> Mathematics education technology × human-centred AI</span>
+            <h1>Interactive courseware today. <span class="gradient">Teacher-in-the-loop AI as the next research step.</span></h1>
+            <p class="lead">
+              My implemented work focuses on interactive HTML mathematics courseware and dynamic representations.
+              I have also developed trial-stage prototypes for teacher workflow and AI-assisted reasoning. These components are currently being refined through pilot use and feedback, with broader rollout and formal evaluation planned.
+            </p>
+            <div class="truth-note">
+              <strong>Status clarification:</strong> the interactive mathematics courseware is implemented.
+              The teacher workflow and AI-assisted reasoning components are currently in a trial-and-refinement phase, with wider launch and formal evaluation planned.
+            </div>
+            <div class="hero-actions">
+              <a class="btn primary" href="#implemented">See implemented work →</a>
+              <a class="btn proposal-link" href="#" target="_blank">Read research proposal</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <span class="status-float">Implemented interactive courseware</span>
+            <img class="clickable" id="heroImage" src="interactive_temperature_courseware.png" alt="Interactive HTML courseware for teaching positive and negative numbers through temperature" />
+          </div>
+        </div>
+
+        <div class="status-grid" aria-label="Portfolio status">
+          <div class="status-card">
+            <span class="status-label implemented">Implemented</span>
+            <strong>Interactive HTML courseware</strong>
+            <p>Dynamic mathematics representations designed for classroom presentation and exploration.</p>
+          </div>
+          <div class="status-card">
+            <span class="status-label prototype">Pilot workflow</span>
+            <strong>Teacher workflow</strong>
+            <p>A trial-stage interface being refined through practical feedback ahead of wider rollout and formal evaluation.</p>
+          </div>
+          <div class="status-card">
+            <span class="status-label prototype">Pilot prototype</span>
+            <strong>AI-assisted reasoning</strong>
+            <p>A trial-stage reasoning prototype receiving early feedback ahead of broader launch and formal evaluation.</p>
+          </div>
+          <div class="status-card">
+            <span class="status-label context">Educational context</span>
+            <strong>1,500+ students · 20+ teachers</strong>
+            <p>The broader educational setting—not the user base of the AI prototypes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="implemented">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Implemented work</div>
+            <h2>Dynamic mathematics courseware grounded in classroom practice</h2>
+          </div>
+          <p class="section-note">
+            The strongest evidence in this portfolio is the courseware itself: interactive, stepwise, classroom-facing resources
+            that connect symbolic mathematics with visual and dynamic representations.
+          </p>
+        </div>
+
+        <div class="implemented-layout">
+          <article class="card courseware-card">
+            <img class="clickable evidence-image" src="interactive_temperature_courseware.png" alt="Temperature-based interactive lesson for positive and negative numbers" />
+            <div class="caption">
+              <span class="status-label implemented">Implemented example</span>
+              <h3>Temperature and signed numbers</h3>
+              <p>
+                A draggable temperature model links thermometer readings, signed values, and number-line position.
+                The design supports teacher-led explanation, student exploration, and visual synthesis.
+              </p>
+            </div>
+          </article>
+
+          <aside class="card bullet-grid">
+            <div class="bullet">
+              <div class="bullet-icon">01</div>
+              <div><strong>Multiple representations</strong><span>Coordinates symbolic, graphical, spatial, and dynamic forms of mathematical ideas.</span></div>
+            </div>
+            <div class="bullet">
+              <div class="bullet-icon">02</div>
+              <div><strong>Stepwise classroom pacing</strong><span>Supports progressive disclosure, highlighting, animation, and teacher-controlled sequencing.</span></div>
+            </div>
+            <div class="bullet">
+              <div class="bullet-icon">03</div>
+              <div><strong>Single-file HTML delivery</strong><span>Designed for direct classroom use and integration into a teaching platform.</span></div>
+            </div>
+            <div class="bullet">
+              <div class="bullet-icon">04</div>
+              <div><strong>Research potential</strong><span>Creates a foundation for studying representation choice, teacher adaptation, and student understanding.</span></div>
+            </div>
+          </aside>
+        </div>
+
+        <article class="card live-demo-card">
+          <div class="demo-toolbar">
+            <div>
+              <span class="status-label implemented">Implemented interactive example</span>
+              <h3>Guadou Principle: tracing a dependent point to solve a minimum-distance problem</h3>
+              <p>
+                This authentic classroom visualisation models an active point D and a dependent point E.
+                Learners can move D, observe E’s rotated trajectory, and progress through a six-step explanation
+                that transforms a dynamic geometry problem into a point-to-line minimum-distance argument.
+              </p>
+              <div class="workflow-origin-note">
+                <strong>Why this example matters:</strong> it was created by a classroom mathematics teacher with no prior programming experience,
+                using a trial-run development workflow distilled from the pedagogical and courseware-design knowledge of experienced teachers.
+                The example demonstrates the workflow’s potential to transfer expert instructional design principles into a form that ordinary teachers can use.
+              </div>
+            </div>
+            <a class="btn primary" href="guadou.html" target="_blank" rel="noopener">Open full-screen demo</a>
+          </div>
+
+          <div class="demo-frame-wrap">
+            <iframe class="demo-frame" id="guadouFrame" src="guadou.html"
+              title="Interactive Guadou Principle geometry visualisation"
+              loading="lazy"
+              allow="fullscreen"></iframe>
+          </div>
+
+          <div class="demo-evidence">
+            <div class="demo-evidence-item">
+              <strong>Accessible teacher authoring</strong>
+              <span>Created by a teacher without programming experience through an expert-informed trial workflow.</span>
+            </div>
+            <div class="demo-evidence-item">
+              <strong>Dynamic mathematical reasoning</strong>
+              <span>Connects rotation, point trajectories, perpendicular distance, and the minimum-value conclusion.</span>
+            </div>
+            <div class="demo-evidence-item">
+              <strong>Workflow validation example</strong>
+              <span>A functioning classroom artefact showing that experienced teachers’ design knowledge can be operationalised in a usable workflow.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="prototypes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Pilot-stage development</div>
+            <h2>Trial-run features awaiting wider rollout and evaluation</h2>
+          </div>
+          <p class="section-note">
+            These features are currently being trialled and refined to gather practical feedback and identify design questions.
+            Wider rollout and formal evaluation are planned before claims about effectiveness are made.
+          </p>
+        </div>
+
+        <div class="prototype-grid">
+          <article class="card prototype-card">
+            <div class="proto-top">
+              <div>
+                <span class="status-label prototype">Pilot workflow</span>
+                <h3>Teacher workflow pilot</h3>
+              </div>
+              <span style="color:var(--amber);font-size:24px">▦</span>
+            </div>
+            <p>
+              A trial-stage interface through which teachers can locate, review, present, and adapt digital instructional materials while the workflow is iteratively refined.
+            </p>
+            <div class="flow">
+              <div class="flow-row"><span class="flow-num">1</span><span>Locate curriculum-aligned courseware</span></div>
+              <div class="flow-row"><span class="flow-num">2</span><span>Preview lesson structure and interactions</span></div>
+              <div class="flow-row"><span class="flow-num">3</span><span>Present and annotate during instruction</span></div>
+              <div class="flow-row"><span class="flow-num">4</span><span>Adapt resources for future lessons</span></div>
+            </div>
+            <div class="disclaimer">
+              <strong>Current stage:</strong> pilot use and iterative feedback. Wider classroom rollout, usage-log analysis, and formal evaluation are planned.
+            </div>
+          </article>
+
+          <article class="card prototype-card">
+            <div class="proto-top">
+              <div>
+                <span class="status-label prototype">Pilot prototype</span>
+                <h3>AI-assisted reasoning pilot</h3>
+              </div>
+              <span style="color:var(--amber);font-size:24px">◎</span>
+            </div>
+            <p>
+              A trial-stage interaction showing how an agent can propose misconception hypotheses, probing questions, and instructional responses for teacher review.
+            </p>
+            <div class="reasoning-demo">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:7px">STUDENT WORK</div>
+              <div class="student-answer">(−2)² = −4</div>
+              <div class="ai-box">
+                <strong>Possible misconception:</strong> confusion between (−a)² and −a².<br />
+                <strong>Probing question:</strong> “What does (−2)² mean as repeated multiplication?”<br />
+                <strong>Possible representation:</strong> compare the two expression structures step by step.
+              </div>
+              <div class="action-row">
+                <button class="action" data-action="Accepted the hypothesis">Accept</button>
+                <button class="action" data-action="Edited the probing question">Edit</button>
+                <button class="action" data-action="Requested an alternative representation">Alternative</button>
+                <button class="action" data-action="Rejected the recommendation">Reject</button>
+              </div>
+              <div class="trace" id="trace">Illustrative interaction only—no real user data are recorded.</div>
+            </div>
+            <div class="disclaimer">
+              <strong>Current stage:</strong> early pilot feedback and iterative refinement. Broader launch and formal evaluation of diagnostic accuracy, teacher learning, and student outcomes are planned.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="research">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Proposed doctoral research</div>
+            <h2>Teacher-in-the-loop AI for misconception-aware mathematics instruction</h2>
+          </div>
+          <p class="section-note">
+            The research question is not simply whether AI can generate content, but how it can strengthen novice teachers’
+            diagnostic reasoning and instructional decisions while preserving professional agency.
+          </p>
+        </div>
+
+        <article class="card research-shell">
+          <div style="display:flex;justify-content:space-between;gap:20px;align-items:start;flex-wrap:wrap">
+            <div>
+              <span class="status-label proposed">Proposed research</span>
+              <h3 style="font-size:27px;margin:9px 0 7px">From prototype concepts to an empirically evaluated system</h3>
+              <p style="margin:0;color:var(--muted);max-width:820px">
+                The proposed system would combine expert-elicited pedagogical knowledge, structured prompting,
+                misconception hypotheses, probing questions, targeted explanations, and dynamic visualisations.
+                Teachers would remain responsible for accepting, revising, combining, or rejecting every recommendation.
+              </p>
+            </div>
+            <a class="btn proposal-link" href="#" target="_blank">Open full one-page proposal</a>
+          </div>
+
+          <div class="rq-grid">
+            <div class="rq">
+              <span>RQ 1 · EFFECT</span>
+              <strong>Does specialised support improve teacher performance?</strong>
+              <p>Compare diagnostic accuracy, pedagogical response quality, and planning efficiency across unaided, general-purpose AI, and proposed-agent conditions.</p>
+            </div>
+            <div class="rq">
+              <span>RQ 2 · INTERACTION</span>
+              <strong>How do novice teachers work with AI recommendations?</strong>
+              <p>Analyse acceptance, revision, combination, rejection, trust, and reliance using interaction traces and artifact histories.</p>
+            </div>
+            <div class="rq">
+              <span>RQ 3 · CLASSROOM</span>
+              <strong>What happens when materials enter real lessons?</strong>
+              <p>Investigate student engagement and conceptual understanding through small-scale classroom pilots.</p>
+            </div>
+          </div>
+
+          <div class="pathway">
+            <div class="path-step"><b>Expert knowledge elicitation</b><small>Misconceptions, evidence, questions, and representation principles</small></div>
+            <div class="path-step"><b>Co-design and prototyping</b><small>Build transparent and teacher-controllable interactions</small></div>
+            <div class="path-step"><b>Comparative teacher study</b><small>Unaided vs general AI vs misconception-aware agent</small></div>
+            <div class="path-step"><b>Classroom pilot</b><small>Implement selected materials in algebra and geometry lessons</small></div>
+            <div class="path-step"><b>Mixed-methods analysis</b><small>Logs, artifacts, interviews, observations, and learning outcomes</small></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container fit-grid">
+        <article class="card fit-card">
+          <div class="kicker">Potential GEM Lab alignment</div>
+          <h2 style="font-size:37px">A product-building background translated into researchable questions</h2>
+          <div class="fit-list">
+            <div class="fit-item"><b>Human–AI collaboration</b><span>How teachers evaluate, revise, and rely on AI-generated instructional recommendations</span></div>
+            <div class="fit-item"><b>Learning analytics</b><span>Interaction traces and artifact revisions as evidence of teacher reasoning and development</span></div>
+            <div class="fit-item"><b>Automated feedback</b><span>Misconception hypotheses, diagnostic questions, explanations, and responsive representations</span></div>
+            <div class="fit-item"><b>Human-centred computing</b><span>Transparent, editable, and teacher-controllable educational AI</span></div>
+          </div>
+        </article>
+
+        <article class="card about-card">
+          <div class="kicker">About the applicant</div>
+          <h3>Hongwei Zhang</h3>
+          <p>
+            My background combines mathematics, data science, secondary mathematics teaching, curriculum development,
+            interactive courseware design, and educational technology prototyping. I am interested in transforming
+            practical classroom problems into rigorous research on teacher learning, human–AI interaction, and mathematics representation.
+          </p>
+          <div class="about-grid">
+            <div class="about-point"><strong>Academic foundation</strong><span>Mathematics and quantitative methods</span></div>
+            <div class="about-point"><strong>Educational practice</strong><span>Secondary mathematics teaching and curriculum design</span></div>
+            <div class="about-point"><strong>Implemented work</strong><span>Interactive HTML courseware and dynamic visualisation</span></div>
+            <div class="about-point"><strong>Pilot-stage work</strong><span>Teacher workflow and AI-assisted reasoning systems under trial and refinement</span></div>
+          </div>
+          <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--line)">
+            <strong>Contact</strong><br />
+            <a href="mailto:Allenzhanghw@outlook.com" style="color:var(--cyan)">Allenzhanghw@outlook.com</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h2>Research goal</h2>
+            <p>
+              To investigate how misconception-aware, teacher-in-the-loop AI can support novice mathematics teachers
+              in interpreting student thinking and designing responsive instruction—without overstating the maturity of the current prototypes.
+            </p>
+          </div>
+          <a class="btn primary proposal-link" href="#" target="_blank">Read the proposal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 Hongwei Zhang · Mathematics education technology research portfolio</span>
+      <span><a href="mailto:Allenzhanghw@outlook.com">Allenzhanghw@outlook.com</a></span>
+    </div>
+  </footer>
+
+  <div class="modal" id="imageModal" aria-hidden="true">
+    <button class="modal-close" id="modalClose" aria-label="Close image">×</button>
+    <img src="interactive_temperature_courseware.png" alt="Enlarged interactive courseware screenshot" />
+  </div>
+
+  <script>
+    // Link to the proposal PDF included in this folder.
+    document.querySelectorAll(".proposal-link").forEach(link => link.href = "Teacher_in_the_Loop_AI_Proposal.pdf");
+
+    
+
+    // Illustrative prototype interaction.
+    const trace = document.getElementById("trace");
+    document.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        trace.textContent = `Illustrative trace: ${btn.dataset.action}. No real user data are recorded.`;
+      });
+    });
+
+    // Screenshot lightbox.
+    const modal = document.getElementById("imageModal");
+    document.querySelectorAll(".clickable").forEach(img => img.addEventListener("click", () => {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden","false");
+    }));
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden","true");
+    }
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>瓜豆原理：主动点与从动点轨迹法求最值</title>
+<style>
+  :root{
+    --bg:#07111f;
+    --panel:#0d1d33;
+    --panel2:#102842;
+    --text:#eef7ff;
+    --muted:#9db7d4;
+    --orange:#ffb347;
+    --cyan:#38e8ff;
+    --purple:#d978ff;
+    --red:#ff5f7a;
+    --green:#57ffb0;
+    --yellow:#ffe66d;
+    --line:#d8e8ff;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    overflow:hidden;
+    font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56,232,255,.15), transparent 32%),
+      radial-gradient(circle at 80% 80%, rgba(255,179,71,.12), transparent 32%),
+      linear-gradient(135deg,#06101e,#0a1728 55%,#07111f);
+    color:var(--text);
+  }
+
+  .app{
+    width:100vw;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:18px 22px 16px;
+    gap:12px;
+  }
+
+  .header{
+    height:58px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 6px;
+  }
+
+  .title{
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:.04em;
+  }
+
+  .badge{
+    padding:8px 14px;
+    border:1px solid rgba(56,232,255,.38);
+    border-radius:999px;
+    color:var(--cyan);
+    background:rgba(56,232,255,.08);
+    box-shadow:0 0 22px rgba(56,232,255,.12);
+    font-size:15px;
+  }
+
+  .main{
+    flex:1;
+    display:grid;
+    grid-template-columns: minmax(0,1.45fr) minmax(330px,.72fr);
+    gap:14px;
+    min-height:0;
+  }
+
+  .stage-card,.explain-card{
+    position:relative;
+    border-radius:22px;
+    background:linear-gradient(180deg,rgba(18,42,69,.92),rgba(9,22,39,.95));
+    border:1px solid rgba(200,230,255,.14);
+    box-shadow:0 22px 60px rgba(0,0,0,.28), inset 0 0 30px rgba(56,232,255,.035);
+    overflow:hidden;
+  }
+
+  .stage-card{
+    padding:12px;
+  }
+
+  svg{
+    width:100%;
+    height:100%;
+    display:block;
+    border-radius:16px;
+    background:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:34px 34px;
+  }
+
+  .explain-card{
+    padding:20px 20px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .step-label{
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    padding:7px 12px;
+    border-radius:999px;
+    background:rgba(255,179,71,.12);
+    border:1px solid rgba(255,179,71,.35);
+    color:var(--orange);
+    font-size:15px;
+    font-weight:700;
+  }
+
+  .explain-title{
+    font-size:24px;
+    font-weight:800;
+    line-height:1.25;
+  }
+
+  .explain-text{
+    font-size:18px;
+    line-height:1.75;
+    color:#dceeff;
+    white-space:pre-line;
+  }
+
+  .formula-box{
+    margin-top:auto;
+    border-radius:16px;
+    background:rgba(0,0,0,.20);
+    border:1px solid rgba(255,255,255,.12);
+    padding:14px 15px;
+    color:#d7ecff;
+    font-size:16px;
+    line-height:1.65;
+  }
+
+  .conclusion{
+    display:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,rgba(87,255,176,.16),rgba(56,232,255,.12));
+    border:1px solid rgba(87,255,176,.45);
+    color:#dffff0;
+    font-size:23px;
+    font-weight:900;
+    text-align:center;
+    padding:16px 12px;
+    box-shadow:0 0 30px rgba(87,255,176,.18);
+  }
+
+  .conclusion.show{
+    display:block;
+    animation:pulseBox 1.1s infinite alternate;
+  }
+
+  @keyframes pulseBox{
+    from{ transform:scale(1); filter:brightness(1); }
+    to{ transform:scale(1.025); filter:brightness(1.18); }
+  }
+
+  .controls{
+    height:92px;
+    border-radius:22px;
+    background:rgba(9,22,39,.92);
+    border:1px solid rgba(200,230,255,.13);
+    display:grid;
+    grid-template-columns:auto auto auto auto minmax(260px,1fr) 310px;
+    gap:12px;
+    align-items:center;
+    padding:14px 16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.24);
+  }
+
+  button{
+    appearance:none;
+    border:0;
+    color:#07111f;
+    font-weight:800;
+    font-size:16px;
+    padding:13px 17px;
+    border-radius:14px;
+    cursor:pointer;
+    background:linear-gradient(180deg,#ffffff,#cfe9ff);
+    box-shadow:0 6px 0 rgba(255,255,255,.18), 0 12px 24px rgba(0,0,0,.25);
+    transition:.18s;
+  }
+
+  button:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.08);
+  }
+
+  button:active{
+    transform:translateY(1px);
+    box-shadow:0 2px 0 rgba(255,255,255,.12), 0 8px 18px rgba(0,0,0,.25);
+  }
+
+  button.primary{
+    background:linear-gradient(180deg,#ffe66d,#ffb347);
+  }
+
+  button.auto-on{
+    background:linear-gradient(180deg,#70ffd0,#38e8ff);
+  }
+
+  .slider-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .slider-title{
+    font-size:15px;
+    color:var(--muted);
+  }
+
+  input[type=range]{
+    width:100%;
+    accent-color:var(--orange);
+  }
+
+  .data-panel{
+    border-radius:16px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);
+    padding:10px 12px;
+    font-size:15px;
+    line-height:1.55;
+  }
+
+  .data-panel strong{ color:var(--yellow); }
+
+  .near{
+    color:var(--green);
+    font-weight:900;
+  }
+
+  .far{
+    color:#ffb0bd;
+    font-weight:700;
+  }
+
+  .point-label{
+    font-size:18px;
+    font-weight:800;
+    fill:#f2fbff;
+    paint-order:stroke;
+    stroke:#07111f;
+    stroke-width:4px;
+    stroke-linejoin:round;
+  }
+
+  .small-label{
+    font-size:15px;
+    font-weight:700;
+    fill:#dceeff;
+    paint-order:stroke;
+    stroke:#07111f;
+    stroke-width:3px;
+  }
+
+  .math-label{
+    font-size:16px;
+    font-weight:800;
+    fill:#fff7d7;
+    paint-order:stroke;
+    stroke:#07111f;
+    stroke-width:4px;
+  }
+
+  .hidden-step{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .fade{
+    transition:opacity .4s ease, stroke .3s ease, fill .3s ease, transform .3s ease;
+  }
+
+  .glowD{
+    filter:drop-shadow(0 0 8px rgba(255,179,71,.95)) drop-shadow(0 0 18px rgba(255,179,71,.55));
+  }
+
+  .glowE{
+    filter:drop-shadow(0 0 8px rgba(56,232,255,.95)) drop-shadow(0 0 18px rgba(56,232,255,.55));
+  }
+
+  .blink{
+    animation:blink 1s infinite alternate;
+  }
+
+  @keyframes blink{
+    from{ opacity:.65; }
+    to{ opacity:1; }
+  }
+
+  @media (max-width: 980px){
+    .main{ grid-template-columns:1fr; }
+    .controls{
+      height:auto;
+      grid-template-columns:repeat(2,1fr);
+    }
+    .data-panel{ grid-column:1/-1; }
+    .slider-wrap{ grid-column:1/-1; }
+  }
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="header">
+    <div class="title">瓜豆原理动态演示：主动点 D 与从动点 E 的轨迹</div>
+    <div class="badge">轨迹法求最值 · 等边旋转模型</div>
+  </div>
+
+  <div class="main">
+    <div class="stage-card">
+      <svg id="svg" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#ffb347"></path>
+          </marker>
+          <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#38e8ff"></path>
+          </marker>
+          <marker id="arrowWhite" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#d8e8ff"></path>
+          </marker>
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g id="gridLabels"></g>
+
+        <!-- 三角形 ABC -->
+        <polygon id="triABC" points="" fill="rgba(255,255,255,.045)" stroke="#d8e8ff" stroke-width="3"/>
+        <line id="lineAB" stroke="#d8e8ff" stroke-width="3"/>
+        <line id="lineAC" stroke="#d8e8ff" stroke-width="3"/>
+        <line id="lineBC" stroke="#d8e8ff" stroke-width="3"/>
+
+        <!-- 直角标记 -->
+        <polyline id="rightAngle" points="" fill="none" stroke="#ffe66d" stroke-width="3"/>
+        <text id="rightAngleText" class="math-label">∠A=90°</text>
+
+        <!-- 长度标注 -->
+        <text id="abLabel" class="math-label">AB=6</text>
+        <text id="acLabel" class="math-label">AC=6</text>
+
+        <!-- 射线 BP -->
+        <line id="rayBP" stroke="#ffb347" stroke-width="4" marker-end="url(#arrowOrange)" opacity=".95"/>
+        <text id="bpLabel" class="math-label">D 的轨迹：射线 BP</text>
+
+        <!-- 15°角 -->
+        <path id="angle15" fill="none" stroke="#ffb347" stroke-width="3"/>
+        <text id="angle15Text" class="math-label">∠CBP=15°</text>
+
+        <!-- E 轨迹 -->
+        <line id="eTraceLine" stroke="#38e8ff" stroke-width="4" stroke-dasharray="10 10" opacity="0" marker-end="url(#arrowCyan)"/>
+        <text id="eTraceLabel" class="math-label hidden-step">E 的轨迹：BP 绕 C 旋转 60°所得</text>
+
+        <!-- 轨迹残影点 -->
+        <g id="traceDots"></g>
+
+        <!-- 多条 BE 试探线 -->
+        <g id="tryBELines" opacity="0"></g>
+
+        <!-- 最短垂线 -->
+        <line id="shortestBE" stroke="#ff5f7a" stroke-width="7" opacity="0"/>
+        <text id="perpLabel" class="math-label hidden-step">BE 最小时，BE ⟂ E 的轨迹</text>
+
+        <!-- 垂足 E0 和反推 D0 -->
+        <circle id="E0Point" r="7" fill="#ff5f7a" opacity="0"/>
+        <text id="E0Label" class="point-label hidden-step">E₀</text>
+        <circle id="D0Point" r="8" fill="#57ffb0" opacity="0" filter="url(#softGlow)"/>
+        <text id="D0Label" class="point-label hidden-step">D₀</text>
+        <line id="bd0Line" stroke="#57ffb0" stroke-width="6" opacity="0"/>
+        <text id="bd0Label" class="math-label hidden-step">BD=6</text>
+
+        <!-- 旋转提示 -->
+        <circle id="centerGlow" r="18" fill="none" stroke="#ffe66d" stroke-width="4" opacity="0"/>
+        <path id="rotateArc" fill="none" stroke="#ffe66d" stroke-width="4" marker-end="url(#arrowWhite)" opacity="0"/>
+        <text id="rotateLabel" class="math-label hidden-step">D 绕 C 旋转 60° 得到 E</text>
+
+        <!-- 等边三角形 CDE -->
+        <polygon id="triCDE" points="" fill="rgba(56,232,255,.14)" stroke="#38e8ff" stroke-width="3"/>
+        <text id="eqLabel" class="math-label">△CDE 是等边三角形</text>
+
+        <!-- 线段 CD CE DE -->
+        <line id="lineCD" stroke="#78f5ff" stroke-width="3"/>
+        <line id="lineCE" stroke="#78f5ff" stroke-width="3"/>
+        <line id="lineDE" stroke="#78f5ff" stroke-width="3"/>
+
+        <!-- 当前 BE -->
+        <line id="lineBE" stroke="#d978ff" stroke-width="4" opacity=".95"/>
+
+        <!-- 点 -->
+        <circle id="pointA" r="7" fill="#ffffff"/>
+        <circle id="pointB" r="7" fill="#ffffff"/>
+        <circle id="pointC" r="7" fill="#ffffff"/>
+        <circle id="pointD" r="9" fill="#ffb347" class="glowD"/>
+        <circle id="pointE" r="9" fill="#38e8ff" class="glowE"/>
+
+        <!-- 点标注 -->
+        <text id="labelA" class="point-label">A</text>
+        <text id="labelB" class="point-label">B</text>
+        <text id="labelC" class="point-label">C</text>
+        <text id="labelD" class="point-label">D</text>
+        <text id="labelE" class="point-label">E</text>
+
+        <!-- 提示框 -->
+        <g id="minTip" opacity="0">
+          <rect id="minTipRect" x="610" y="40" width="320" height="72" rx="18" fill="rgba(87,255,176,.18)" stroke="#57ffb0" stroke-width="2"/>
+          <text x="630" y="72" class="math-label" style="font-size:20px;">此时 BE 最小</text>
+          <text x="630" y="100" class="math-label" style="font-size:20px;">对应 BD=6</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="explain-card">
+      <div class="step-label" id="stepLabel">第 1 步 / 6</div>
+      <div class="explain-title" id="explainTitle">展示题目图形</div>
+      <div class="explain-text" id="explainText"></div>
+      <div class="conclusion" id="conclusionBox">当 BE 最小时，BD=6</div>
+      <div class="formula-box" id="formulaBox"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">上一步</button>
+    <button id="nextBtn" class="primary">下一步</button>
+    <button id="autoBtn">自动播放</button>
+    <button id="resetBtn">重置</button>
+
+    <div class="slider-wrap">
+      <div class="slider-title">拖动滑块控制主动点 D 的位置：BD = t</div>
+      <input id="slider" type="range" min="0" max="9" value="4.2" step="0.01">
+    </div>
+
+    <div class="data-panel">
+      当前 BD：<strong id="bdValue">0</strong><br>
+      当前 BE：<strong id="beValue">0</strong><br>
+      判断：<span id="nearText" class="far">未到最小位置</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. 基本坐标设置
+   ---------------------------------------------------------
+   数学坐标：
+   B = (0, 0)
+   C = (6√2, 0)
+   A 位于 BC 上方，AB=AC=6，∠A=90°
+   因为 BC=6√2，所以 A 是 BC 中点上方 3√2 的位置：
+   A = (3√2, 3√2)
+
+   屏幕坐标：
+   使用 scale 把数学长度放大，且 y 轴向上为正；
+   SVG 中 y 轴向下，因此绘制时要取 y 的相反数。
+========================================================= */
+
+const svg = document.getElementById("svg");
+
+const S = 58;
+const origin = { x: 145, y: 410 };
+
+const SQRT2 = Math.sqrt(2);
+const B = { x: 0, y: 0 };
+const C = { x: 6 * SQRT2, y: 0 };
+const A = { x: 3 * SQRT2, y: 3 * SQRT2 };
+
+const deg = Math.PI / 180;
+const angleBP = 15 * deg;
+const rotateAngle = 60 * deg;
+
+/* D 点坐标计算：
+   D 在射线 BP 上运动，BD=t。
+   D = B + t · (cos15°, sin15°)
+*/
+function getD(t){
+  return {
+    x: t * Math.cos(angleBP),
+    y: t * Math.sin(angleBP)
+  };
+}
+
+/* E 点由 D 点绕 C 点旋转 60°得到：
+   因为 △CDE 是等边三角形，所以 CD=CE，∠DCE=60°。
+   选取 +60° 方向，此时 E 位于 BC 下方，符合题图直观。
+   E = Rotate(D around C, +60°)
+
+   旋转公式：
+   x' = Cx + (x-Cx)cos60° - (y-Cy)sin60°
+   y' = Cy + (x-Cx)sin60° + (y-Cy)cos60°
+*/
+function rotateAround(P, O, theta){
+  const dx = P.x - O.x;
+  const dy = P.y - O.y;
+  return {
+    x: O.x + dx * Math.cos(theta) - dy * Math.sin(theta),
+    y: O.y + dx * Math.sin(theta) + dy * Math.cos(theta)
+  };
+}
+
+function getEFromD(Dp){
+  return rotateAround(Dp, C, rotateAngle);
+}
+
+/* E 轨迹线的生成：
+   当 t=0 时，D=B，对应 Ebase = B 绕 C 旋转 60°。
+   当 D 沿 BP 方向运动时，E 的方向就是 BP 的方向向量绕 C 旋转 60°后的方向。
+   所以 E 的轨迹是一条固定射线。
+*/
+const Ebase = getEFromD(B);
+const traceDir = {
+  x: Math.cos(angleBP + rotateAngle),
+  y: Math.sin(angleBP + rotateAngle)
+};
+
+/* BE 最小时垂线的计算：
+   E(t)=Ebase + t·traceDir，且 traceDir 是单位向量。
+   要使 |B - E(t)| 最小，即点 B 到直线的垂线距离。
+   t0 = - (Ebase-B) · traceDir
+   本题计算得到 t0=6，所以对应 BD=6。
+*/
+const tMin = -((Ebase.x - B.x) * traceDir.x + (Ebase.y - B.y) * traceDir.y);
+const D0 = getD(tMin);
+const E0 = getEFromD(D0);
+
+function dist(P,Q){
+  return Math.hypot(P.x-Q.x, P.y-Q.y);
+}
+
+function toScreen(P){
+  return {
+    x: origin.x + P.x * S,
+    y: origin.y - P.y * S
+  };
+}
+
+function setLine(el, P, Q){
+  const p = toScreen(P);
+  const q = toScreen(Q);
+  el.setAttribute("x1", p.x);
+  el.setAttribute("y1", p.y);
+  el.setAttribute("x2", q.x);
+  el.setAttribute("y2", q.y);
+}
+
+function setCircle(el, P){
+  const p = toScreen(P);
+  el.setAttribute("cx", p.x);
+  el.setAttribute("cy", p.y);
+}
+
+function setText(el, P, dx=0, dy=0){
+  const p = toScreen(P);
+  el.setAttribute("x", p.x + dx);
+  el.setAttribute("y", p.y + dy);
+}
+
+function setPolygon(el, arr){
+  el.setAttribute("points", arr.map(P=>{
+    const p=toScreen(P);
+    return `${p.x},${p.y}`;
+  }).join(" "));
+}
+
+function setOpacity(id, val){
+  document.getElementById(id).style.opacity = val;
+}
+
+function show(id, yes=true){
+  const el = document.getElementById(id);
+  el.classList.toggle("hidden-step", !yes);
+}
+
+const elements = {
+  triABC: document.getElementById("triABC"),
+  lineAB: document.getElementById("lineAB"),
+  lineAC: document.getElementById("lineAC"),
+  lineBC: document.getElementById("lineBC"),
+  rightAngle: document.getElementById("rightAngle"),
+  rightAngleText: document.getElementById("rightAngleText"),
+  abLabel: document.getElementById("abLabel"),
+  acLabel: document.getElementById("acLabel"),
+  rayBP: document.getElementById("rayBP"),
+  bpLabel: document.getElementById("bpLabel"),
+  angle15: document.getElementById("angle15"),
+  angle15Text: document.getElementById("angle15Text"),
+  eTraceLine: document.getElementById("eTraceLine"),
+  eTraceLabel: document.getElementById("eTraceLabel"),
+  traceDots: document.getElementById("traceDots"),
+  tryBELines: document.getElementById("tryBELines"),
+  shortestBE: document.getElementById("shortestBE"),
+  perpLabel: document.getElementById("perpLabel"),
+  E0Point: document.getElementById("E0Point"),
+  E0Label: document.getElementById("E0Label"),
+  D0Point: document.getElementById("D0Point"),
+  D0Label: document.getElementById("D0Label"),
+  bd0Line: document.getElementById("bd0Line"),
+  bd0Label: document.getElementById("bd0Label"),
+  centerGlow: document.getElementById("centerGlow"),
+  rotateArc: document.getElementById("rotateArc"),
+  rotateLabel: document.getElementById("rotateLabel"),
+  triCDE: document.getElementById("triCDE"),
+  eqLabel: document.getElementById("eqLabel"),
+  lineCD: document.getElementById("lineCD"),
+  lineCE: document.getElementById("lineCE"),
+  lineDE: document.getElementById("lineDE"),
+  lineBE: document.getElementById("lineBE"),
+  pointA: document.getElementById("pointA"),
+  pointB: document.getElementById("pointB"),
+  pointC: document.getElementById("pointC"),
+  pointD: document.getElementById("pointD"),
+  pointE: document.getElementById("pointE"),
+  labelA: document.getElementById("labelA"),
+  labelB: document.getElementById("labelB"),
+  labelC: document.getElementById("labelC"),
+  labelD: document.getElementById("labelD"),
+  labelE: document.getElementById("labelE"),
+  minTip: document.getElementById("minTip")
+};
+
+const slider = document.getElementById("slider");
+const bdValue = document.getElementById("bdValue");
+const beValue = document.getElementById("beValue");
+const nearText = document.getElementById("nearText");
+const stepLabel = document.getElementById("stepLabel");
+const explainTitle = document.getElementById("explainTitle");
+const explainText = document.getElementById("explainText");
+const formulaBox = document.getElementById("formulaBox");
+const conclusionBox = document.getElementById("conclusionBox");
+
+let currentStep = 0;
+let currentT = Number(slider.value);
+let autoTimer = null;
+let motionTimer = null;
+let traceMode = false;
+
+const steps = [
+  {
+    title:"展示题目图形",
+    text:"D 在射线 BP 上运动，E 随着 D 的变化而变化。\n\n这道题的关键不是一上来算 BE，而是先看清楚：谁在主动运动？谁是被带着运动？",
+    formula:"题目条件：△ABC 为等腰直角三角形，∠A=90°，AB=AC=6，∠CBP=15°，△CDE 是等边三角形。"
+  },
+  {
+    title:"突出主动点 D",
+    text:"D 是主动点。\n\n它像“牵线的人”，沿着射线 BP 向前走。D 一动，CD 这条边就跟着变，于是等边三角形 CDE 也同步变化。",
+    formula:"D 的轨迹：射线 BP。D = B + t(cos15°, sin15°)，其中 t=BD。"
+  },
+  {
+    title:"突出从动点 E",
+    text:"E 是从动点。\n\n虽然 E 看起来在复杂运动，但它不是乱跑。每一个 D 的位置，都会唯一确定一个 E 的位置。\n\n把 E 经过的位置留下来，就会发现：E 的轨迹其实是一条直线。",
+    formula:"瓜：主动点 D。豆：从动点 E。先看瓜怎么走，再找豆的轨迹。"
+  },
+  {
+    title:"揭示瓜豆原理",
+    text:"因为 △CDE 是等边三角形，所以 CD=CE，∠DCE=60°。\n\n也就是说，E 是 D 绕点 C 旋转 60°得到的。\n\n因此，D 的轨迹射线 BP 旋转 60°后，就是 E 的轨迹。",
+    formula:"E = Rotate(D around C, 60°)。主动点走直线，从动点也走一条由旋转得到的直线。"
+  },
+  {
+    title:"BE 最小转化为点到直线距离",
+    text:"现在问题变成：B 是固定点，E 在一条固定直线上运动。\n\n要求 BE 最小，就是求点 B 到 E 的轨迹线的最短距离。\n\n点到直线的最短距离是垂线段，所以 BE 最小时，BE 垂直于 E 的轨迹。",
+    formula:"BE 最小时，BE ⟂ E 的轨迹线。"
+  },
+  {
+    title:"回到 D 点，得到 BD=6",
+    text:"当 E 到达垂足 E₀ 时，BE 最小。\n\n再把 E₀ 反向旋转回去，就能找到对应的主动点 D₀。\n\n此时 D₀ 在射线 BP 上，并且 BD₀=6。",
+    formula:"最终结论：当 BE 最小时，BD=6。"
+  }
+];
+
+function drawStatic(){
+  setPolygon(elements.triABC, [A,B,C]);
+  setLine(elements.lineAB,A,B);
+  setLine(elements.lineAC,A,C);
+  setLine(elements.lineBC,B,C);
+
+  setCircle(elements.pointA,A);
+  setCircle(elements.pointB,B);
+  setCircle(elements.pointC,C);
+  setText(elements.labelA,A,-6,-14);
+  setText(elements.labelB,B,-28,28);
+  setText(elements.labelC,C,12,28);
+
+  const rayEnd = {
+    x: 10.5 * Math.cos(angleBP),
+    y: 10.5 * Math.sin(angleBP)
+  };
+  setLine(elements.rayBP, B, rayEnd);
+  setText(elements.bpLabel,{x:5.0,y:2.2},12,-6);
+
+  setText(elements.abLabel,{x:(A.x+B.x)/2,y:(A.y+B.y)/2},-66,-4);
+  setText(elements.acLabel,{x:(A.x+C.x)/2,y:(A.y+C.y)/2},25,-4);
+  setText(elements.rightAngleText,A,18,20);
+
+  const unitAB = { x:(B.x-A.x)/6, y:(B.y-A.y)/6 };
+  const unitAC = { x:(C.x-A.x)/6, y:(C.y-A.y)/6 };
+  const r = .55;
+  const p1 = { x:A.x + unitAB.x*r, y:A.y + unitAB.y*r };
+  const p2 = { x:p1.x + unitAC.x*r, y:p1.y + unitAC.y*r };
+  const p3 = { x:A.x + unitAC.x*r, y:A.y + unitAC.y*r };
+  elements.rightAngle.setAttribute("points",
+    [p1,p2,p3].map(P=>{
+      const p=toScreen(P);
+      return `${p.x},${p.y}`;
+    }).join(" ")
+  );
+
+  const arcR = 1.1;
+  const pStart = toScreen({x:arcR,y:0});
+  const pEnd = toScreen({x:arcR*Math.cos(angleBP),y:arcR*Math.sin(angleBP)});
+  elements.angle15.setAttribute(
+    "d",
+    `M ${pStart.x} ${pStart.y} A ${arcR*S} ${arcR*S} 0 0 0 ${pEnd.x} ${pEnd.y}`
+  );
+  setText(elements.angle15Text,{x:1.2,y:.38},0,0);
+
+  const traceStart = Ebase;
+  const traceEnd = {
+    x: Ebase.x + traceDir.x * 10,
+    y: Ebase.y + traceDir.y * 10
+  };
+  setLine(elements.eTraceLine, traceStart, traceEnd);
+  setText(elements.eTraceLabel,{x:6.2,y:-3.0},0,0);
+
+  setLine(elements.shortestBE, B, E0);
+  setCircle(elements.E0Point,E0);
+  setText(elements.E0Label,E0,10,-10);
+  setCircle(elements.D0Point,D0);
+  setText(elements.D0Label,D0,10,-12);
+  setLine(elements.bd0Line,B,D0);
+  setText(elements.bd0Label,{x:D0.x/2,y:D0.y/2},10,-16);
+
+  setCircle(elements.centerGlow,C);
+
+  const arcStart = {
+    x: C.x + 1.15*Math.cos(145*deg),
+    y: C.y + 1.15*Math.sin(145*deg)
+  };
+  const arcEnd = {
+    x: C.x + 1.15*Math.cos(205*deg),
+    y: C.y + 1.15*Math.sin(205*deg)
+  };
+  const as = toScreen(arcStart);
+  const ae = toScreen(arcEnd);
+  elements.rotateArc.setAttribute("d",`M ${as.x} ${as.y} A ${1.15*S} ${1.15*S} 0 0 0 ${ae.x} ${ae.y}`);
+  setText(elements.rotateLabel,{x:C.x-1.2,y:-1.45},0,0);
+
+  setText(elements.eqLabel,{x:6.7,y:-1.4},0,0);
+
+  drawTryBELines();
+}
+
+function drawTryBELines(){
+  elements.tryBELines.innerHTML = "";
+  [1.3,3.5,6,8.2].forEach((t,i)=>{
+    const E = getEFromD(getD(t));
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    setLine(line, B, E);
+    line.setAttribute("stroke", i===2 ? "#ff5f7a" : "#d978ff");
+    line.setAttribute("stroke-width", i===2 ? "6" : "3");
+    line.setAttribute("opacity", i===2 ? ".95" : ".45");
+    elements.tryBELines.appendChild(line);
+  });
+}
+
+function drawTraceDots(){
+  elements.traceDots.innerHTML = "";
+  const maxT = 9;
+  for(let t=0;t<=maxT;t+=0.35){
+    const D = getD(t);
+    const E = getEFromD(D);
+    const p = toScreen(E);
+    const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("cx",p.x);
+    dot.setAttribute("cy",p.y);
+    dot.setAttribute("r","3.2");
+    dot.setAttribute("fill","#38e8ff");
+    dot.setAttribute("opacity", Math.min(.72, .14 + t/maxT*.6));
+    elements.traceDots.appendChild(dot);
+  }
+}
+
+function clearTraceDots(){
+  elements.traceDots.innerHTML = "";
+}
+
+function updateDynamic(t){
+  currentT = t;
+  const D = getD(t);
+  const E = getEFromD(D);
+
+  setPolygon(elements.triCDE, [C,D,E]);
+  setLine(elements.lineCD,C,D);
+  setLine(elements.lineCE,C,E);
+  setLine(elements.lineDE,D,E);
+  setLine(elements.lineBE,B,E);
+
+  setCircle(elements.pointD,D);
+  setCircle(elements.pointE,E);
+  setText(elements.labelD,D,12,-12);
+  setText(elements.labelE,E,12,22);
+
+  const be = dist(B,E);
+  bdValue.textContent = t.toFixed(2);
+  beValue.textContent = be.toFixed(2);
+
+  const close = Math.abs(t - 6) < 0.08;
+  if(close){
+    nearText.textContent = "接近最小位置：此时 BE 最小，BD=6";
+    nearText.className = "near";
+    elements.pointD.setAttribute("r","12");
+    elements.pointE.setAttribute("r","12");
+    elements.lineBE.setAttribute("stroke","#ff5f7a");
+    elements.lineBE.setAttribute("stroke-width","7");
+    elements.minTip.style.opacity = "1";
+  }else{
+    nearText.textContent = "未到最小位置";
+    nearText.className = "far";
+    elements.pointD.setAttribute("r","9");
+    elements.pointE.setAttribute("r","9");
+    elements.lineBE.setAttribute("stroke","#d978ff");
+    elements.lineBE.setAttribute("stroke-width","4");
+    elements.minTip.style.opacity = "0";
+  }
+}
+
+function applyStep(){
+  const s = steps[currentStep];
+  stepLabel.textContent = `第 ${currentStep+1} 步 / 6`;
+  explainTitle.textContent = s.title;
+  explainText.textContent = s.text;
+  formulaBox.textContent = s.formula;
+
+  conclusionBox.classList.toggle("show", currentStep === 5);
+
+  elements.pointD.classList.toggle("blink", currentStep === 1);
+  elements.pointE.classList.toggle("blink", currentStep === 2);
+
+  elements.rayBP.setAttribute("stroke-width", currentStep >= 1 ? "7" : "4");
+  elements.rayBP.setAttribute("opacity", currentStep >= 1 ? "1" : ".95");
+
+  elements.eTraceLine.style.opacity = currentStep >= 2 ? "1" : "0";
+  show("eTraceLabel", currentStep >= 3);
+
+  if(currentStep >= 2){
+    drawTraceDots();
+  }else{
+    clearTraceDots();
+  }
+
+  elements.centerGlow.style.opacity = currentStep >= 3 ? "1" : "0";
+  elements.rotateArc.style.opacity = currentStep >= 3 ? "1" : "0";
+  show("rotateLabel", currentStep >= 3);
+
+  elements.tryBELines.style.opacity = currentStep >= 4 ? "1" : "0";
+  elements.shortestBE.style.opacity = currentStep >= 4 ? "1" : "0";
+  elements.E0Point.style.opacity = currentStep >= 4 ? "1" : "0";
+  show("E0Label", currentStep >= 4);
+  show("perpLabel", currentStep >= 4);
+  setText(elements.perpLabel,{x:3.0,y:-4.2},0,0);
+
+  elements.D0Point.style.opacity = currentStep >= 5 ? "1" : "0";
+  elements.bd0Line.style.opacity = currentStep >= 5 ? "1" : "0";
+  show("D0Label", currentStep >= 5);
+  show("bd0Label", currentStep >= 5);
+
+  if(currentStep === 5){
+    slider.value = "6";
+    updateDynamic(6);
+  }
+
+  if(currentStep === 1 || currentStep === 2){
+    startPointMotion(currentStep === 2);
+  }else{
+    stopPointMotion();
+  }
+}
+
+function startPointMotion(withTrace){
+  stopPointMotion();
+  let dir = 1;
+  motionTimer = setInterval(()=>{
+    let v = Number(slider.value);
+    v += dir * 0.045;
+    if(v > 8.8){ v = 8.8; dir = -1; }
+    if(v < 1.2){ v = 1.2; dir = 1; }
+    slider.value = v.toFixed(2);
+    updateDynamic(v);
+
+    if(withTrace && Math.random() > .55){
+      const D = getD(v);
+      const E = getEFromD(D);
+      const p = toScreen(E);
+      const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      dot.setAttribute("cx",p.x);
+      dot.setAttribute("cy",p.y);
+      dot.setAttribute("r","3.5");
+      dot.setAttribute("fill","#38e8ff");
+      dot.setAttribute("opacity",".34");
+      elements.traceDots.appendChild(dot);
+    }
+  },32);
+}
+
+function stopPointMotion(){
+  if(motionTimer){
+    clearInterval(motionTimer);
+    motionTimer = null;
+  }
+}
+
+function nextStep(){
+  currentStep = Math.min(5,currentStep+1);
+  applyStep();
+}
+
+function prevStep(){
+  currentStep = Math.max(0,currentStep-1);
+  applyStep();
+}
+
+function resetAll(){
+  stopAuto();
+  stopPointMotion();
+  currentStep = 0;
+  slider.value = "4.2";
+  updateDynamic(4.2);
+  applyStep();
+}
+
+function startAuto(){
+  stopAuto();
+  document.getElementById("autoBtn").classList.add("auto-on");
+  autoTimer = setInterval(()=>{
+    if(currentStep >= 5){
+      stopAuto();
+      return;
+    }
+    nextStep();
+  },3300);
+}
+
+function stopAuto(){
+  if(autoTimer){
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  document.getElementById("autoBtn").classList.remove("auto-on");
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  stopAuto();
+  nextStep();
+});
+
+document.getElementById("prevBtn").addEventListener("click",()=>{
+  stopAuto();
+  prevStep();
+});
+
+document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+document.getElementById("autoBtn").addEventListener("click",()=>{
+  if(autoTimer) stopAuto();
+  else startAuto();
+});
+
+slider.addEventListener("input",()=>{
+  stopPointMotion();
+  updateDynamic(Number(slider.value));
+});
+
+/* 初始化 */
+drawStatic();
+updateDynamic(currentT);
+applyStep();
+
+</script>
+</body>
+</html>
